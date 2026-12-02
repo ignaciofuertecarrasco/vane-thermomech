@@ -15,6 +15,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 from vanefea.analysis import CFD_DIR, VaneCase, mesh_vane  # noqa: E402
 from vanefea.cad import export  # noqa: E402
@@ -39,11 +40,13 @@ def geometry():
         c = point_on_camber(f) * 1e3
         r = 0.5 * local_thickness(f) * 1e3
         a.add_patch(plt.Circle(c, r, fill=False, ec="C1", lw=0.8))
-        a.text(c[0] + r + 0.6, c[1] - 1, f"f = {f}", fontsize=7, color="C1")
+        a.annotate(f"f = {f}", xy=(c[0] + r * 0.7, c[1]), xytext=(44, c[1]), fontsize=7, color="C1",
+                   va="center", arrowprops=dict(arrowstyle="-", color="C1", lw=0.5, alpha=0.6))
     a.plot([], [], "o", mfc="none", mec="C1", label="largest inscribed circle")
     a.set_aspect("equal")
+    a.set_xlim(-3, 54)
     a.set_title("Section, camber line and local thickness", fontsize=10)
-    a.legend(frameon=False, fontsize=8, loc="lower right")
+    a.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2)
     a.set_xlabel("x [mm]")
     a.set_ylabel("y [mm]")
 
@@ -56,8 +59,7 @@ def geometry():
         a.plot(f, d, c=c, lw=1.2, label=f"passage diameter, ratio {ratio}")
         wall = 0.5 * (t - d)
         a.plot(f, wall, c=c, lw=0.8, ls=":")
-    a.axhline(0.6, c="gray", ls="--", lw=0.8)
-    a.text(0.02, 0.68, "minimum wall 0.6 mm / smallest drill 0.6 mm", fontsize=7, color="gray")
+    a.axhline(0.6, c="gray", ls="--", lw=0.8, label="minimum wall = smallest drill = 0.6 mm")
     a.set_xlabel("position along the camber line f (0 = LE, 1 = TE)")
     a.set_ylabel("[mm]")
     a.set_title("Thickness, passage diameter (solid) and remaining wall (dotted)", fontsize=10)
@@ -69,8 +71,10 @@ def geometry():
     for c, d in zip(BASE.centres() * 1e3, BASE.diameters() * 1e3):
         a.add_patch(plt.Circle(c, d / 2, fc="w", ec="C3"))
         wd = wall_distance(np.array([c / 1e3]))[0] * 1e3 - d / 2
-        a.text(c[0] + d / 2 + 0.5, c[1] - 1.6, f"{d:.1f} mm\nwall {wd:.1f}", fontsize=6.5)
+        a.annotate(f"d {d:.1f} mm, wall {wd:.1f} mm", xy=(c[0] + d / 2, c[1]), xytext=(43, c[1]),
+                   fontsize=6.5, va="center", arrowprops=dict(arrowstyle="-", color="C3", lw=0.5, alpha=0.6))
     a.set_aspect("equal")
+    a.set_xlim(-3, 66)
     a.set_title("Baseline layout: 7 passages, ratio 0.40, f = 0.10-0.80", fontsize=10)
     a.set_xlabel("x [mm]")
     fig.tight_layout()
@@ -173,6 +177,8 @@ def design_plan(name="sweep_v1"):
             if j == 0:
                 a.set_ylabel(ki)
             a.tick_params(labelsize=6)
+            a.xaxis.set_major_locator(MaxNLocator(3))
+            a.yaxis.set_major_locator(MaxNLocator(3))
     fig.suptitle("Design plan: 110 Sobol samples (colour: mean metal temperature)", fontsize=11)
     fig.tight_layout()
     fig.savefig(OUT / "design_plan.png", dpi=130)
@@ -189,12 +195,12 @@ def coolant_model():
     ax[0].bar(idx - 0.2, d * 1e3, 0.4, label="diameter [mm]")
     ax[0].bar(idx + 0.2, m / m.sum() * 100 / 10, 0.4, label="share of coolant [% / 10]")
     ax[0].set_xlabel("passage (1 = leading edge)")
-    ax[0].legend(frameon=False, fontsize=8)
+    ax[0].legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
     ax[0].set_title("Equal pressure drop: big passages take most of the flow", fontsize=10)
     ax[1].bar(idx - 0.2, [2 * i["h"] / 1e3 for i in info], 0.4, label="h (ribbed) [kW/(m² K)]")
     ax[1].bar(idx + 0.2, [i["Mach"] * 10 for i in info], 0.4, label="inlet Mach × 10")
     ax[1].set_xlabel("passage (1 = leading edge)")
-    ax[1].legend(frameon=False, fontsize=8)
+    ax[1].legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
     ax[1].set_title("Heat transfer coefficient and Mach number per passage", fontsize=10)
     for a in ax:
         a.grid(alpha=0.3, axis="y")

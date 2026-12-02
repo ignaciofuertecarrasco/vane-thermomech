@@ -39,7 +39,11 @@ def _surface(ax, xyz, tris, values, cmap, label, vmin=None, vmax=None):
     ax.set_xlabel("x [mm]", fontsize=8)
     ax.set_ylabel("y [mm]", fontsize=8)
     ax.set_zlabel("z (span) [mm]", fontsize=8)
-    ax.tick_params(labelsize=7)
+    ax.tick_params(labelsize=7, pad=1)
+    from matplotlib.ticker import MaxNLocator
+    for axis, n in ((ax.xaxis, 3), (ax.yaxis, 3), (ax.zaxis, 4)):   # few ticks: 3D labels crowd easily
+        axis.set_major_locator(MaxNLocator(n))
+        axis.labelpad = 4
     sm = plt.cm.ScalarMappable(norm=norm, cmap=cmap)
     plt.colorbar(sm, ax=ax, shrink=0.6, pad=0.08, label=label)
 
