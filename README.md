@@ -18,8 +18,9 @@
 </p>
 <!-- header:end -->
 
-**From CFD to FEA: thermal, static and modal analysis of a cooled turbine nozzle vane, automated
-end to end in Python, verified against closed-form solutions and delivered as an ML-ready data set.**
+**Thermal, static and modal FEA of a cooled turbine nozzle vane, with the hot-gas conditions of a CFD run. The
+whole chain (CAD, mesh, CalculiX, post-processing) runs from Python and is checked against closed-form solutions,
+and a sweep of 110 cooling designs is published as a data set for machine learning.**
 
 <!-- glance:start -->
 ## At a glance
@@ -71,10 +72,10 @@ coolant, 257k-node mesh:
 | Energy balance, gas side vs coolant side | 0.1 % |
 | Largest coolant Mach number / pressure drop | 0.26 / 1.0 bar |
 
-The mid-span section (top figure) shows the design problem in one picture: the passages keep the thick front
-part near 1050-1150 K, but heat has to be conducted along the thin trailing-edge wedge behind the last passage,
-which stays within a few tens of kelvin of the adiabatic wall temperature. Internal radial cooling cannot fix
-the trailing edge, which is why real vanes eject coolant there; the design sweep below confirms it.
+In the mid-span section (top figure) the passages keep the thick front part near 1050-1150 K. Behind the last
+passage the heat has to be conducted along the thin trailing-edge wedge, which stays within a few tens of kelvin of
+the adiabatic wall temperature. Radial passages do not cool the trailing edge, in this design or in any other of the
+sweep below; real vanes eject coolant there.
 
 ### Verification against closed-form solutions
 
@@ -106,20 +107,19 @@ uses the 88k-node level L1 (about 3 minutes per design on two cores).
 110 cooling designs from a scrambled Sobol plan over passage count (4-9), diameter/thickness ratio
 (0.30-0.50), first and last passage positions and coolant flow (1.5-4.5 % of the main stream); 7 infeasible
 layouts were rejected by the geometric checks before any CAD was built, none of the 110 runs failed, and the
-gas-side and coolant-side heat flows agree within 0.65 % in every case. Three findings:
+gas-side and coolant-side heat flows agree within 0.65 % in every case.
 
-* **The peak temperature belongs to the trailing edge.** Across the whole sweep it moves only between 1545 and
-  1583 K (left): pushing the last passage aft (yellow) helps a little, coolant flow hardly at all. Radial
-  passages cannot cool the thin wedge; real vanes eject coolant through the trailing edge.
-* **Coolant buys bulk temperature and costs stress** (centre): from 1.5 to 4.5 % coolant the mean metal
-  temperature falls from about 1260 to 1105 K, while the 99th-percentile stress rises from about 500 to 830 MPa,
-  because the through-wall temperature differences grow. The cooling design is a compromise, not a
-  minimisation.
-* **The natural frequencies hardly depend on the cooling** (3318-3467 Hz for the first mode): they are set by the
-  outline. With 48-80 downstream rotor blades, the vane modes are crossed only below about 6000 rpm
-  (illustrative interference diagram, right), i.e. during start-up rather than at the design speed.
+* **Peak temperature** (left). It is at the trailing edge in every design and only changes between 1545 and 1583 K.
+  Over the range of the sweep, moving the last passage aft (yellow) lowers it by about 20 K and tripling the coolant
+  flow by little more than 10 K.
+* **Mean temperature and stress** (centre). From 1.5 to 4.5 % coolant the mean metal temperature falls from about
+  1260 to 1105 K and the 99th-percentile stress rises from about 500 to 830 MPa, because the temperature differences
+  through the wall grow. The coolant flow is a compromise between the two.
+* **Natural frequencies** (right). They depend mainly on the outline: the first mode stays between 3318 and 3467 Hz.
+  With 48-80 downstream rotor blades, the vane modes are crossed only below about 6000 rpm (illustrative interference
+  diagram), during start-up.
 
-The data set, `results/dataset/sweep_v1/`, is what an ML team receives: `dataset.h5` (inputs, outputs, train/test
+The data set is in `results/dataset/sweep_v1/`: `dataset.h5` (inputs, outputs, train/test
 split, and a 4096-point sample of the surface temperature and stress field of every case), `scalars.csv`, a
 `manifest.json` and a data card (`dataset_card.md`) with the meaning, unit and range of every column, how the data
 were produced, their verification status and known limitations, and the SHA-256 of the file. The companion
@@ -199,19 +199,19 @@ component, with a differentiable surrogate trained on this data set, in [cax-com
 <!-- footer:start -->
 ## The series
 
-| # | Project | Question |
+| # | Project | Contents |
 |:-:|---|---|
 | 1 | [TurboAI](https://github.com/ignaciofuertecarrasco/TurboAI) | OpenFOAM CFD of a transonic vane, checked against the wind tunnel, with a Python API |
 | 2 | [openfoam-viscous-work](https://github.com/ignaciofuertecarrasco/openfoam-viscous-work) | Viscous heating in the rhoSimpleFoam energy equation, added as an fvOption |
-| 3 | [turboai-surrogates](https://github.com/ignaciofuertecarrasco/turboai-surrogates) | How few CFD runs does a millisecond surrogate need? |
-| 4 | [turboai-shape-ml](https://github.com/ignaciofuertecarrasco/turboai-shape-ml) | Gaussian processes or a graph network over blade shape? Design checked by CFD |
-| 5 | [turboai-damage](https://github.com/ignaciofuertecarrasco/turboai-damage) | Where does a 0.4 mm defect hurt, and can a model tell without CFD? |
-| 6 | [turboai-agent](https://github.com/ignaciofuertecarrasco/turboai-agent) | The toolbox as typed tools for an LLM agent (MCP) |
+| 3 | [turboai-surrogates](https://github.com/ignaciofuertecarrasco/turboai-surrogates) | Gaussian-process surrogates over the operating range, active learning, web demo |
+| 4 | [turboai-shape-ml](https://github.com/ignaciofuertecarrasco/turboai-shape-ml) | Surrogates over the blade shape (Gaussian processes, MeshGraphNet), shape optimisation, inverse design |
+| 5 | [turboai-damage](https://github.com/ignaciofuertecarrasco/turboai-damage) | Effect of a 0.4 mm bump or dent on the loss: CFD map and hybrid surrogate |
+| 6 | [turboai-agent](https://github.com/ignaciofuertecarrasco/turboai-agent) | MCP server with the CFD and surrogate tools for an LLM agent |
 | 7 | **vane-thermomech** (this one) | CAD → mesh → thermal, static and modal FEA of the cooled vane, CAM, ML data set |
 | 8 | [cax-components](https://github.com/ignaciofuertecarrasco/cax-components) | CFD, FEA and a differentiable surrogate as Tesseract components |
-| 9 | [vane-incidence](https://github.com/ignaciofuertecarrasco/vane-incidence) | What ±20° of off-design incidence does to loss, heat transfer and metal temperature |
-| 10 | [turboai-neural-operator](https://github.com/ignaciofuertecarrasco/turboai-neural-operator) | Can a neural operator learn the whole flow field from the blade geometry alone? |
-| 11 | [turboai-multifidelity](https://github.com/ignaciofuertecarrasco/turboai-multifidelity) | Many coarse-mesh runs and a few fine-mesh runs: how few fine runs are enough? |
+| 9 | [vane-incidence](https://github.com/ignaciofuertecarrasco/vane-incidence) | Loss, heat transfer and metal temperature at inlet angles from -20° to +20° |
+| 10 | [turboai-neural-operator](https://github.com/ignaciofuertecarrasco/turboai-neural-operator) | Fourier neural operator that predicts the flow field around the vane |
+| 11 | [turboai-multifidelity](https://github.com/ignaciofuertecarrasco/turboai-multifidelity) | Co-kriging with many coarse-mesh runs and a few fine-mesh runs, cost study |
 
 Overview page: https://ignaciofuertecarrasco.github.io/cax-portfolio/
 
