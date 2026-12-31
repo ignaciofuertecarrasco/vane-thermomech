@@ -19,8 +19,9 @@ Workflow of ``run_vane``:
    hot-gas pressure from the CFD on the outer surface and the coolant pressure in the passages.
    Supports: the vane is cantilevered from the hub (hub face fixed); the tip is free (default) or,
    with ``tip_support="radial"``, held in-plane but free to grow radially.
-5. **Modal**: natural frequencies of the loaded vane (perturbation step about the static state,
-   so stress stiffening and the hot Young's modulus are included).
+5. **Modal**: natural frequencies of the vane clamped at the hub, with the Young's modulus at the
+   operating temperatures (a separate *FREQUENCY step; stress stiffening from the static load is
+   not included).
 
 Results: scalar quantities of interest (QoIs) in ``qois.json`` and the surface fields in
 ``fields.npz`` (node coordinates, temperature, von Mises stress), which are the inputs of the
